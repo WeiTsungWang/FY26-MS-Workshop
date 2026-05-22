@@ -12,16 +12,40 @@
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
-/* TODO: Add dark mode CSS variables here */
-/* Hint: Create a body.dark-mode selector and override the CSS variables with dark theme colors */
-/* Example:
-body.dark-mode {
-    --primary-color: #3b82f6;
-    --text-primary: #f9fafb;
-    --bg-primary: #111827;
-    ... add more dark mode variables
+/* Dark mode variables and overrides */
+:root {
+    --focus-ring: rgba(96,165,250,0.15);
 }
-*/
+
+/* Dark theme overrides */
+body.dark-mode {
+    --primary-color: #60a5fa;
+    --secondary-color: #3b82f6;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    /* Page background (darkest) */
+    --bg-primary: #071027;
+    /* Slightly lighter surface for lists / secondary surfaces */
+    --bg-secondary: #0b1630;
+    /* Card surface (panels, sections) */
+    --bg-card: #0f1b2a;
+    --border-color: #1f2a44;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.6);
+    --focus-ring: rgba(96,165,250,0.25);
+} 
+
+/* Visible focus styles (use variables for consistent theming) */
+:focus {
+    outline: none;
+}
+button:focus,
+a:focus,
+input:focus,
+select:focus {
+    box-shadow: 0 0 0 4px var(--focus-ring);
+    border-radius: 6px;
+}
 
 /* Reset and base styles */
 * {
@@ -129,6 +153,16 @@ body {
     padding: 30px;
     box-shadow: var(--shadow);
     transition: background-color 0.3s ease;
+    /* entrance animation start state */
+    opacity: 0;
+    transform: translateY(20px);
+    will-change: opacity, transform;
+}
+
+.section.visible {
+    opacity: 1;
+    transform: translateY(0);
+    animation: fadeIn 0.5s ease both;
 }
 
 .section-title {
@@ -137,7 +171,7 @@ body {
     margin-bottom: 20px;
     padding-bottom: 10px;
     border-bottom: 3px solid var(--primary-color);
-}
+} 
 
 /* About Section */
 .about p {
@@ -189,11 +223,11 @@ body {
 .period {
     color: var(--text-secondary);
     font-weight: 600;
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-card);
     padding: 5px 15px;
     border-radius: 20px;
     font-size: 0.9em;
-}
+} 
 
 .company {
     color: var(--primary-color);
@@ -240,14 +274,28 @@ body {
     font-weight: 500;
     border: 1px solid var(--border-color);
     transition: all 0.3s ease;
+    cursor: default;
+    outline: none;
 }
 
-.skill-tag:hover {
+.skill-tag:hover,
+.skill-tag.focused,
+.skill-tag:focus {
     background-color: var(--primary-color);
     color: white;
     transform: translateY(-2px);
     box-shadow: var(--shadow);
 }
+
+.skill-tag:focus {
+    box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.skill-tag.selected {
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: var(--shadow);
+} 
 
 /* Projects Grid */
 .projects-grid {
@@ -257,7 +305,7 @@ body {
 }
 
 .project-card {
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-card);
     padding: 25px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
@@ -340,6 +388,74 @@ body {
     transform: scale(0.95);
 }
 
+/* Small utility: make certain inline buttons look like links */
+.link-button {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-size: 1em;
+}
+
+/* Contact link styles (phone, emails) - ensure high contrast in dark mode */
+.contact-item a,
+.contact-item .link-button {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.contact-item a:hover,
+.contact-item .link-button:hover {
+    text-decoration: underline;
+}
+
+.contact-item a:focus,
+.contact-item .link-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+    border-radius: 4px;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+}
+
+.link-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+    border-radius: 4px;
+}
+
+/* Notification / toast */
+.notification {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: 10px 16px;
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 1000;
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+}
+
+.notification.success { background: linear-gradient(90deg, #10b981, #059669); }
+.notification.error { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.notification.default { background: rgba(31, 41, 55, 0.95); }
+
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .container {
@@ -402,3 +518,22 @@ body {
         transform: translateY(0);
     }
 }
+
+/* Print-friendly overrides */
+@media print {
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #ffffff;
+        --bg-card: #ffffff;
+        --text-primary: #111111;
+        --text-secondary: #333333;
+    }
+
+    /* Hide interactive UI and decorative elements */
+    .theme-toggle,
+    .notification,
+    .link-button { display: none !important; }
+
+    .header, .section, .footer, .project-card { box-shadow: none !important; background: #fff !important; }
+}
+
